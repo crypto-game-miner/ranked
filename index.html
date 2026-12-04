@@ -2,6 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RankedPick</title>
+<script src="firebase-config.js"></script>
+<script type="module" src="cloud.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -87,7 +89,7 @@ const gwr=(n,M,map)=>{if(D){const d=D.wr&&D.wr[map]&&D.wr[map][n];return d?(d[0]
 const cls=n=>BR.find(b=>b.n==n).c;
 let S={scr:'home',mi:0,map:null,ban:[],ally:[],enemy:[],all:false,open:null,own:{},me:{}},tgt;
 try{S.me=JSON.parse(localStorage.getItem('rp_rt')||'{}');S.own=JSON.parse(localStorage.getItem('rp_own')||'{}')}catch(e){}
-const sv=()=>{try{localStorage.setItem('rp_rt',JSON.stringify(S.me));localStorage.setItem('rp_own',JSON.stringify(S.own))}catch(e){}};
+const sv=()=>{try{localStorage.setItem('rp_rt',JSON.stringify(S.me));localStorage.setItem('rp_own',JSON.stringify(S.own));localStorage.setItem('rp_ts',Date.now())}catch(e){}window.Cloud&&Cloud.push()};
 const av=n=>`<div class="av" style="background:linear-gradient(135deg,${CL[cls(n)]},#1a1f33)">${n[0]}</div>`;
 const M=()=>MODES[S.mi];
 const hdr=(back)=>`<div class="hd">${back?`<button class="ib" onclick="go('${back}')">‹</button>`:'<span style="width:12px"></span>'}<span class="pill r">⚔ Ranked</span><span class="sp"></span><span class="pill">Текущая ротация</span></div>`;
@@ -123,7 +125,7 @@ ${S.open==x.b.n||S.all?`<div class="dt"><div><span>Общий винрейт н�
 <div class="cta"><button onclick="S.all=!S.all;R();scrollTo(0,0)">${S.all?'Свернуть':'✨ Все пики и причины ›'}</button><button style="margin-top:8px;background:var(--card);border:1px solid var(--bd);padding:13px" onclick="openRate()">★ Катка закончена — оценить</button></div>`}
 function openP(k){tgt=k;q.value='';rs.innerHTML='';grid();mod.classList.add('o')}
 function grid(){const u=[...S.ban,...S.ally,...S.enemy],s=q.value.toLowerCase();gr.innerHTML=BR.filter(b=>b.n.toLowerCase().includes(s)).map(b=>`<button ${u.includes(b.n)?'disabled':''} onclick="pickB('${b.n}')">${av(b.n)}${b.n}</button>`).join('')}
-function bro(){app.innerHTML=hdr('')+`<h2>Бойцы</h2><p class="sub">Отметь, кто у тебя есть (галочка), и записывай результаты. Чем хуже ты играешь бойцом, тем ниже он в подборке.</p><input class="srch" placeholder="Поиск бойца" oninput="bl(this.value)"><div id="bl"></div><div class="g2"><button class="sm" onclick="if(confirm('Стереть статистику?')){S.me={};sv();R()}">Стереть статистику</button></div>`+nav('bro');bl('')}
+function bro(){app.innerHTML=hdr('')+`<h2>Бойцы</h2><div id="acc"></div><p class="sub">Отметь, кто у тебя есть (галочка), и записывай результаты. Чем хуже ты играешь бойцом, тем ниже он в подборке.</p><input class="srch" placeholder="Поиск бойца" oninput="bl(this.value)"><div id="bl"></div><div class="g2"><button class="sm" onclick="if(confirm('Стереть статистику?')){S.me={};sv();R()}">Стереть статистику</button></div>`+nav('bro');bl('');accUI()}
 function bl(q){document.getElementById('bl').innerHTML=BR.filter(b=>b.n.toLowerCase().includes(q.toLowerCase())).map(b=>{const p=pst(b.n),a=S.me[b.n]||[0,0];return`<div class="br">${av(b.n)}<div class="g"><b>${b.n}</b><div class="sb">${p.g?a[0]+'П / '+a[1]+'Пор · '+p.wr.toFixed(0)+'%':'нет игр'}</div></div><button class="sm w" onclick="ad('${b.n}',0)">П</button><button class="sm l" onclick="ad('${b.n}',1)">Пор</button><button class="sm" onclick="ud('${b.n}')">↩</button><button class="sm" title="Есть у меня" onclick="S.own['${b.n}']=!S.own['${b.n}'];sv();bl(document.querySelector('.srch').value)">${S.own[b.n]?'✗':'✓'}</button></div>`}).join('')}
 const lst={};
 function ad(n,i){S.me[n]=S.me[n]||[0,0];S.me[n][i]++;lst[n]=i;sv();bl(document.querySelector('.srch').value)}
@@ -132,12 +134,17 @@ function openRate(){tgt='rate';S.rb=null;q.value='';rs.innerHTML='<p class="sub"
 function pickB(n){if(tgt!='rate'){S[tgt].push(n);mod.classList.remove('o');R();return}
 S.rb=n;rs.innerHTML=`<div class="br">${av(n)}<div class="g"><b>${n}</b><div class="sb">Как отыграл на ${S.map}?</div></div></div><div class="sl" style="margin-bottom:12px">${[1,2,3,4,5].map(i=>`<button class="sq f" style="background:var(--ac);font-size:16px" onclick="rate(${i})">${i}★</button>`).join('')}</div>`}
 function rate(v){const n=S.rb,o=S.me[n]=S.me[n]||{},m=o[S.map]=o[S.map]||[0,0];m[0]+=v;m[1]++;sv();mod.classList.remove('o');S.rb=null;S.ban=[];S.ally=[];S.enemy=[];R();scrollTo(0,0)}
-function bro(){app.innerHTML=hdr('')+`<h2>Бойцы</h2><p class="sub">Оценки 1–5 ставятся после катки на экране драфта. Здесь отмечаешь, какие бойцы у тебя есть.</p><input class="srch" placeholder="Поиск бойца" oninput="bl(this.value)"><div id="bl"></div><h2 style="font-size:20px">Данные</h2><p class="sub">Загрузи data.json, собранный скриптом collect.py из официального API.</p><input type="file" accept=".json" onchange="imp(this)"><div class="sb" id="msg" style="margin:8px 0"></div><button class="sm" onclick="if(window.cf){S.me={};sv();R()}else{window.cf=1;this.textContent='Нажми ещё раз — оценки сотрутся'}">Стереть мои оценки</button>`+nav('bro');bl('')}
+function bro(){app.innerHTML=hdr('')+`<h2>Бойцы</h2><div id="acc"></div><p class="sub">Оценки 1–5 ставятся после катки на экране драфта. Здесь отмечаешь, какие бойцы у тебя есть.</p><input class="srch" placeholder="Поиск бойца" oninput="bl(this.value)"><div id="bl"></div><h2 style="font-size:20px">Данные</h2><p class="sub">Загрузи data.json, собранный скриптом collect.py из официального API.</p><input type="file" accept=".json" onchange="imp(this)"><div class="sb" id="msg" style="margin:8px 0"></div><button class="sm" onclick="if(window.cf){S.me={};sv();R()}else{window.cf=1;this.textContent='Нажми ещё раз — оценки сотрутся'}">Стереть мои оценки</button>`+nav('bro');bl('');accUI()}
 function bl(q){document.getElementById('bl').innerHTML=BR.filter(b=>b.n.toLowerCase().includes(q.toLowerCase())).map(b=>{const p=pst(b.n);return`<div class="br">${av(b.n)}<div class="g"><b>${b.n}</b><div class="sb">${p.g?'★'+p.oavg.toFixed(1)+' · '+p.g+' игр':'нет оценок'}</div></div><button class="sm" onclick="S.own['${b.n}']=!S.own['${b.n}'];sv();bl(document.querySelector('.srch').value)">${S.own[b.n]?'✗ нет':'✓ есть'}</button></div>`}).join('')}
 function imp(el){const f=el.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.wr)throw 0;try{localStorage.setItem('rp_data',t)}catch(e){msg.textContent='Файл слишком большой для хранилища браузера';return}applyD(d);msg.textContent='Загружено: '+Object.keys(d.wr).length+' карт. Данные от '+(d.updated||'?')}).catch(()=>{msg.textContent='Неверный формат data.json'})}
 async function loadData(){const u=location.hostname.split('.')[0],r=location.pathname.split('/')[1],urls=[];
 if(location.hostname.endsWith('github.io')&&r)urls.push(`https://raw.githubusercontent.com/${u}/${r}/main/data.json`);urls.push('data.json');
 for(const x of urls){try{const res=await fetch(x+'?t='+Date.now());if(!res.ok)continue;const t=await res.text(),d=JSON.parse(t);if(!d.wr)continue;try{localStorage.setItem('rp_data',t)}catch(e){}applyD(d);R();return}catch(e){}}}
+function getLocal(){return{me:JSON.stringify(S.me),own:JSON.stringify(S.own)}}
+function onCloudData(d){try{S.me=JSON.parse(d.me);S.own=JSON.parse(d.own);localStorage.setItem('rp_rt',d.me);localStorage.setItem('rp_own',d.own);localStorage.setItem('rp_ts',d.ts)}catch(e){}R()}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function accUI(){const a=document.getElementById('acc');if(!a||!window.Cloud)return;const u=Cloud.user;
+a.innerHTML=u?`<div class="br"><div class="g"><b>${esc(u.displayName||u.email||'Аккаунт')}</b><div class="sb">Оценки синхронизируются между устройствами</div></div><button class="sm" onclick="Cloud.logout()">Выйти</button></div>`:`<button class="sm" style="width:100%;padding:12px;margin:0 0 12px" onclick="Cloud.login()">Войти через Google</button>`}
 R();loadData();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
