@@ -48,6 +48,15 @@ while queue and n < MAXP:
             for p in t:
                 c = d["w"].setdefault(m, {}).setdefault(p["brawler"]["name"].title(), [0, 0])
                 c[1] += 1; c[0] += int(i == win)
+        d.setdefault("v", {}); d.setdefault("t", {})
+        for i, t in enumerate(teams):
+            for p in t:
+                a_ = p["brawler"]["name"].title(); won = int(i == win)
+                for q in teams[1 - i]:
+                    x = d["v"].setdefault(a_ + "|" + q["brawler"]["name"].title(), [0, 0]); x[1] += 1; x[0] += won
+                for q in t:
+                    if q is not p:
+                        x = d["t"].setdefault(a_ + "|" + q["brawler"]["name"].title(), [0, 0]); x[1] += 1; x[0] += won
     if n % 50 == 0: print(n, "players,", new, "new battles")
 
 keep = sorted(st["days"])[-KEEP_DAYS:]
@@ -62,8 +71,14 @@ for k in keep[-ROT_DAYS:]:
     for mode, ms in st["days"][k]["c"].items():
         for m, c in ms.items(): cnt[mode][m] += c
 maps = {mode: [m for m, g in sorted(d.items(), key=lambda x: -x[1]) if g >= 20][:8] for mode, d in cnt.items()}
+vs = defaultdict(dict); tw = defaultdict(dict)
+for k in keep:
+    for src, dst in (("v", vs), ("t", tw)):
+        for key, (w, g) in st["days"][k].get(src, {}).items():
+            x1, x2 = key.split("|"); x = dst[x1].setdefault(x2, [0, 0]); x[0] += w; x[1] += g
+cut = lambda T: {a: {b: v for b, v in d.items() if v[1] >= 3} for a, d in T.items()}
 out = {"updated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "maps": maps,
-       "wr": {m: dict(v) for m, v in wr.items()}}
+       "wr": {m: dict(v) for m, v in wr.items()}, "vs": cut(vs), "with": cut(tw)}
 off = get(API + "/brawlers") or {"items": []}
 cl = {}
 bro = get("https://api.brawlify.com/v1/brawlers", auth=False)
