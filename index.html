@@ -105,7 +105,7 @@ else if(S.scr=='draft')draft();
 else bro();}
 function maps(q){const m=M(),h=hs(m.n);mp.innerHTML=m.m.filter(x=>x.toLowerCase().includes(q.toLowerCase())).map(x=>{const hu=hs(x)%360;return`<button class="map ${S.map==x?'on':''}" onclick="S.map='${x.replace(/’/g,"\\u2019")}';R()"><div class="th" style="background:radial-gradient(circle at 50% 55%,${m.c} 0 6px,transparent 7px),linear-gradient(160deg,hsl(${hu} 45% 55%),hsl(${hu+40} 40% 25%))"><span class="tag">В ротации</span>${S.map==x?'<span class="ck">✓</span>':''}</div><b>${x}</b></button>`}).join('');
  if(window.go_btn)0}
-function pst(n,map){const o=S.me[n]||{};let sA=0,cA=0;for(const k in o){sA+=o[k][0];cA+=o[k][1]}const m=o[map]||[0,0];const ec=m[1]+.3*(cA-m[1]),es=m[0]+.3*(sA-m[0]);const avg=(es+9)/(ec+3);return{g:cA,gm:m[1],adj:cA?(avg-3)*3:0,mavg:m[1]?m[0]/m[1]:null,oavg:cA?sA/cA:null}}
+function pst(n,map){const o=S.me[n]||{};let sA=0,cA=0;for(const k in o){sA+=o[k][0];cA+=o[k][1]}const m=o[map]||[0,0];const avg=(m[0]+9)/(m[1]+3);return{g:cA,gm:m[1],adj:m[1]?(avg-3)*3:0,mavg:m[1]?m[0]/m[1]:null,oavg:cA?sA/cA:null}}
 const OV={};
 function ovr(T,key,n){const k=(D&&D.updated)+RK+key+n;if(OV[k]!==undefined)return OV[k];let w=0,g=0;const o=T&&T[n];if(o)for(const q in o){w+=o[q][0];g+=o[q][1]}return OV[k]=g?w/g*100:null}
 function dlt(T,key,a,b,AT){let r=one(T,key,a,b);if(r===null&&AT)r=one(AT,'A'+key,a,b);return r}
@@ -125,7 +125,7 @@ app.innerHTML=`<div class="hd"><button class="ib" onclick="go('map')">‹ Нов
 <div style="margin-top:14px">${slots('ban','#8a90a8','БАНЫ')}</div><div class="cols">${slots('ally','var(--you)','ТВОЯ КОМАНДА')}${slots('enemy','var(--foe)','ВРАГИ')}</div>
 <p class="hint">Добавляй баны и пики по ходу драфта. Подборка ниже обновляется после каждого изменения.</p>
 <div class="ph"><div class="ic">✨</div><div style="flex:1"><b>Лучшие пики сейчас</b><small>Для этой карты и драфта</small></div><button class="own" onclick="S.onlyOwn=!S.onlyOwn;R()"><i class="${S.onlyOwn?'':'off'}">${S.onlyOwn?'✓':''}</i>Только мои</button></div>
-${show.map((x,i)=>{const p=x.p,bad=p.g>=2&&p.adj<=-1.5,good=p.g>=2&&p.adj>=1.5;
+${show.map((x,i)=>{const p=x.p,bad=p.gm>=2&&p.adj<=-1.5,good=p.gm>=2&&p.adj>=1.5;
 const why=bad?'Тебе не заходит':good?'Твой боец':x.c>0.5?'Контрит врагов':x.base>=53?'Сильный на карте':x.base>=51?'Хорош на карте':'Нейтральный';
 const bg=i==0?'<span class="bd g1">Лучший из доступных</span>':bad?'<span class="bd w">Осторожно</span>':x.fit>=65?'<span class="bd">Сильный пик</span>':'';
 return`<div class="pk ${i==0?'top':''}"><button class="pr" onclick="S.open=S.open=='${x.b.n}'?null:'${x.b.n}';R()"><div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${av(x.b.n)}<div class="g"><div class="nm">${x.b.n} ${bg}</div><div class="sb">${RU[x.b.c]} · ${why}</div></div><div class="fit">${x.fit}<small>FIT</small></div><span style="color:var(--mu)">${S.open==x.b.n||S.all?'⌃':'⌄'}</span></button>
