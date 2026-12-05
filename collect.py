@@ -22,6 +22,12 @@ except Exception: st = {}
 st.setdefault("seen", {}); st.setdefault("days", {}); st.setdefault("players", [])
 
 seeds = (get(API + "/rankings/global/players?limit=200") or {"items": []})["items"]
+diag = {"types": {}}
+if seeds:
+    prof = get(API + "/players/" + urllib.parse.quote(seeds[0]["tag"])) or {}
+    diag["profile_keys"] = sorted(prof.keys())
+    diag["profile_rank_like"] = {k: v for k, v in prof.items() if any(w in k.lower() for w in ("rank", "ladder", "tier", "league"))}
+    diag["profile_brawler_sample"] = (prof.get("brawlers") or [None])[0]
 queue = deque(dict.fromkeys([p["tag"] for p in seeds] + st["players"]))
 seen_p = set(queue); n = 0; new = 0
 while queue and n < MAXP:
@@ -30,8 +36,10 @@ while queue and n < MAXP:
     for it in (log or {}).get("items", []):
         b = it.get("battle", {}); ev = it.get("event", {}); teams = b.get("teams")
         mode = MODES.get(ev.get("mode"))
+        diag["types"][str(b.get("type"))] = diag["types"].get(str(b.get("type")), 0) + 1
         if not mode or not teams or len(teams) != 2 or b.get("type") not in ("ranked", "soloRanked"): continue
         if b.get("result") not in ("victory", "defeat"): continue
+        diag.setdefault("ranked_battle", it)
         tags = sorted(p["tag"] for t in teams for p in t)
         h = hashlib.md5((it["battleTime"] + "".join(tags)).encode()).hexdigest()[:12]
         day = it["battleTime"][:8]
@@ -89,4 +97,5 @@ out["brawlers"] = [{"n": n, "c": cl.get(n, "Damage")} for n in names]
 print("бойцов:", len(names), "| с известным классом:", len(cl))
 json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(st, open("state.json", "w"), separators=(",", ":"))
+json.dump(diag, open("diag.json", "w"), ensure_ascii=False, indent=1)
 print("готово:", new, "новых боёв, всего в окне", len(st["seen"]))
