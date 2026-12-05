@@ -111,7 +111,8 @@ cl = {}
 bro = get("https://api.brawlify.com/v1/brawlers", auth=False)
 for b in (bro or {}).get("list", []): cl[b["name"].title()] = CLS.get(b["class"]["name"], b["class"]["name"])
 names = sorted({b["name"].title() for b in off["items"]} | set(cl))
-out["brawlers"] = [{"n": n, "c": cl.get(n, "Damage")} for n in names]
+FIX = {"Rey": "Marksman", "Ruby": "Damage"}  # новые бойцы, которых может не быть в Brawlify
+out["brawlers"] = [{"n": n, "c": cl.get(n) or FIX.get(n, "Damage")} for n in names]
 json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(st, open("state.json", "w"), separators=(",", ":"))
 json.dump({"profiles": stats["profiles"], "reads": stats["reads"], "new_battles": stats["battles"], "window_battles": counts,

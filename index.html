@@ -118,8 +118,8 @@ S.ally.forEach(a=>{const d=dlt(W,'w',b.n,a,D&&D.A&&D.A.with);if(d!==null){c+=d*.
 let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dlt(V,'v',e.n,b.n,D&&D.A&&D.A.vs);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
 if(top.length){risk=top.reduce((q,t)=>q+t[1],0)/2*.8*rem/3;c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
-const p=pst(b.n,S.map);const adj=p.adj;const s=base+c+adj;
-return{b,base,c,adj,p,s,parts,risk,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
+const p=pst(b.n,S.map);const adj=p.adj;const nd=!!D&&!(D.wr&&D.wr[S.map]&&D.wr[S.map][b.n])&&!(D.A&&D.A.wr&&D.A.wr[S.map]&&D.A.wr[S.map][b.n]);const s=base+c+adj-(nd?6:0);
+return{b,base,c,adj,p,s,parts,risk,nd,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
 S.onlyOwn=true;
 function slots(k,col,t){let h=`<div class="box" style="--l:${col}"><div class="bt"><span>${t}</span><em>${S[k].length}/${LIM[k]}</em></div><div class="sl">`;
 for(let i=0;i<LIM[k];i++){const v=S[k][i];h+=v?`<button class="sq f" style="background:${CL[cls(v)]}" onclick="S['${k}'].splice(${i},1);R()">${v[0]}</button>`:`<button class="sq" onclick="openP('${k}')">+</button>`}return h+'</div></div>'}
@@ -129,7 +129,7 @@ app.innerHTML=`<div class="hd"><button class="ib" onclick="go('map')">‹ Нов
 <p class="hint">Добавляй баны и пики по ходу драфта. Подборка ниже обновляется после каждого изменения.</p><p class="hint" style="margin-top:-6px">${3-S.enemy.length>0?'Враги ещё выберут: '+(3-S.enemy.length)+'. Пики, которые легко законтрить, получают штраф.':'Враги уже выбрали всех: можно контрить без риска.'}</p>
 <div class="ph"><div class="ic">✨</div><div style="flex:1"><b>Лучшие пики сейчас</b><small>Для этой карты и драфта</small></div><button class="own" onclick="S.onlyOwn=!S.onlyOwn;R()"><i class="${S.onlyOwn?'':'off'}">${S.onlyOwn?'✓':''}</i>Только мои</button></div>
 ${show.map((x,i)=>{const p=x.p,bad=p.gm>=2&&p.adj<=-1.5,good=p.gm>=2&&p.adj>=1.5;
-const why=x.risk>=1.5?'Легко законтрить':bad?'Тебе не заходит':good?'Твой боец':x.c>0.5?'Контрит врагов':x.base>=53?'Сильный на карте':x.base>=51?'Хорош на карте':'Нейтральный';
+const why=x.nd?'Мало данных':x.risk>=1.5?'Легко законтрить':bad?'Тебе не заходит':good?'Твой боец':x.c>0.5?'Контрит врагов':x.base>=53?'Сильный на карте':x.base>=51?'Хорош на карте':'Нейтральный';
 const bg=i==0?'<span class="bd g1">Лучший из доступных</span>':bad?'<span class="bd w">Осторожно</span>':x.fit>=65?'<span class="bd">Сильный пик</span>':'';
 return`<div class="pk ${i==0?'top':''}"><button class="pr" onclick="S.open=S.open=='${x.b.n}'?null:'${x.b.n}';R()"><div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${av(x.b.n)}<div class="g"><div class="nm">${x.b.n} ${bg}</div><div class="sb">${RU[x.b.c]} · ${why}</div></div><div class="fit">${x.fit}<small>FIT</small></div><span style="color:var(--mu)">${S.open==x.b.n||S.all?'⌃':'⌄'}</span></button>
 ${S.open==x.b.n||S.all?`<div class="dt"><div><span>Общий винрейт на карте</span><b>${x.base.toFixed(1)}%</b></div><div><span>Контрпик / состав</span><b class="${x.c>0?'ok':x.c<0?'bad':''}">${x.c>0?'+':''}${x.c.toFixed(1)}</b></div>${x.parts.map(t=>`<div><span>${t[0]}</span><b class="${t[1]>0?'ok':'bad'}">${t[1]>0?'+':''}${t[1].toFixed(1)}</b></div>`).join('')}<div><span>Твоя оценка</span><b>${p.g?(p.mavg?'★'+p.mavg.toFixed(1)+' на карте ('+p.gm+')':'на карте нет')+' · всего ★'+p.oavg.toFixed(1)+' ('+p.g+')':'нет оценок'}</b></div><div><span>Поправка на твою игру</span><b class="${x.adj>0?'ok':x.adj<0?'bad':''}">${x.adj>0?'+':''}${x.adj.toFixed(1)}</b></div></div>`:''}</div>`}).join('')}
