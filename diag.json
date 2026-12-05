@@ -1,0 +1,274 @@
+{
+ "types": {
+  "ranked": 24750,
+  "friendly": 491,
+  "soloRanked": 7546,
+  "tournament": 40,
+  "None": 58
+ },
+ "profile_keys": [
+  "3vs3Victories",
+  "bestRoboRumbleTime",
+  "bestTimeAsBigBrawler",
+  "brawlers",
+  "club",
+  "duoVictories",
+  "expLevel",
+  "expPoints",
+  "fame",
+  "fameTierName",
+  "highestAllTimeRankedElo",
+  "highestAllTimeRankedRank",
+  "highestAllTimeRankedRankName",
+  "highestSeasonRankedElo",
+  "highestSeasonRankedRank",
+  "highestSeasonRankedRankName",
+  "highestTrophies",
+  "icon",
+  "isQualifiedFromChampionshipChallenge",
+  "name",
+  "nameColor",
+  "rankedElo",
+  "rankedRank",
+  "rankedRankName",
+  "rankedSeasonId",
+  "soloVictories",
+  "tag",
+  "totalPrestigeLevel",
+  "trophies"
+ ],
+ "profile_rank_like": {
+  "fameTierName": "STARR FORCE FAME I",
+  "rankedSeasonId": 51,
+  "rankedRank": 15,
+  "rankedRankName": "MYTHIC III",
+  "rankedElo": 5772,
+  "highestSeasonRankedRank": 15,
+  "highestSeasonRankedRankName": "MYTHIC III",
+  "highestSeasonRankedElo": 5772,
+  "highestAllTimeRankedRank": 21,
+  "highestAllTimeRankedRankName": "MASTERS III",
+  "highestAllTimeRankedElo": 12247
+ },
+ "profile_brawler_sample": {
+  "id": 16000000,
+  "name": "SHELLY",
+  "power": 11,
+  "rank": 7,
+  "trophies": 3449,
+  "highestTrophies": 3451,
+  "prestigeLevel": 3,
+  "currentWinStreak": 6,
+  "maxWinStreak": 31,
+  "skin": {
+   "id": 29000722,
+   "name": "HOOT HOOT SHELLY"
+  },
+  "gadgets": [
+   {
+    "id": 23000255,
+    "name": "FAST FORWARD"
+   },
+   {
+    "id": 23000288,
+    "name": "CLAY PIGEONS"
+   }
+  ],
+  "gears": [
+   {
+    "id": 62000002,
+    "name": "DAMAGE",
+    "level": 3
+   },
+   {
+    "id": 62000000,
+    "name": "SPEED",
+    "level": 3
+   },
+   {
+    "id": 62000004,
+    "name": "SHIELD",
+    "level": 3
+   }
+  ],
+  "starPowers": [
+   {
+    "id": 23000076,
+    "name": "SHELL SHOCK"
+   },
+   {
+    "id": 23000135,
+    "name": "BAND-AID"
+   }
+  ],
+  "hyperCharges": [
+   {
+    "id": 23000613,
+    "name": "DOUBLE BARREL"
+   }
+  ],
+  "buffies": {
+   "gadget": true,
+   "starPower": true,
+   "hyperCharge": true
+  }
+ },
+ "ranked_battle": {
+  "battleTime": "20261127T193618.000Z",
+  "event": {
+   "id": 15001329,
+   "mode": "hotZone",
+   "modeId": 17,
+   "map": "Tread Carefully"
+  },
+  "battle": {
+   "mode": "hotZone",
+   "type": "ranked",
+   "result": "defeat",
+   "duration": 138,
+   "trophyChange": -5,
+   "starPlayer": {
+    "tag": "#Y2J92PRU",
+    "name": "🇹🇷MUHAMMET",
+    "brawler": {
+     "id": 16000098,
+     "name": "ZIGGY",
+     "power": 11,
+     "trophies": 1047
+    }
+   },
+   "teams": [
+    [
+     {
+      "tag": "#G228P9JV",
+      "name": "Barriganao",
+      "brawler": {
+       "id": 16000019,
+       "name": "PENNY",
+       "power": 11,
+       "trophies": 1427
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 6,
+       "damageDealt": 31298,
+       "healing": 16790,
+       "damageTaken": 58790,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 14
+       }
+      }
+     },
+     {
+      "tag": "#GQGUVRYQ",
+      "name": "Rexgost",
+      "brawler": {
+       "id": 16000030,
+       "name": "EMZ",
+       "power": 11,
+       "trophies": 1082
+      },
+      "stats": {
+       "kills": 5,
+       "deaths": 4,
+       "damageDealt": 43942,
+       "healing": 29869,
+       "damageTaken": 64682,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 47
+       }
+      }
+     },
+     {
+      "tag": "#Y2J92PRU",
+      "name": "🇹🇷MUHAMMET",
+      "brawler": {
+       "id": 16000098,
+       "name": "ZIGGY",
+       "power": 11,
+       "trophies": 1047
+      },
+      "stats": {
+       "kills": 7,
+       "deaths": 2,
+       "damageDealt": 70649,
+       "healing": 17280,
+       "damageTaken": 34538,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 28
+       }
+      }
+     }
+    ],
+    [
+     {
+      "tag": "#2Q99GJP2JC",
+      "name": "toriosamu",
+      "brawler": {
+       "id": 16000029,
+       "name": "BEA",
+       "power": 11,
+       "trophies": 1446
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 4,
+       "damageDealt": 51303,
+       "healing": 8644,
+       "damageTaken": 39680,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 28
+       }
+      }
+     },
+     {
+      "tag": "#2V0LYPV9L8",
+      "name": "alekzz",
+      "brawler": {
+       "id": 16000110,
+       "name": "VINCE",
+       "power": 11,
+       "trophies": 1017
+      },
+      "stats": {
+       "kills": 6,
+       "deaths": 5,
+       "damageDealt": 57767,
+       "healing": 11405,
+       "damageTaken": 48223,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 5
+       }
+      }
+     },
+     {
+      "tag": "#200VUR0QL",
+      "name": "zara<3",
+      "brawler": {
+       "id": 16000006,
+       "name": "BARLEY",
+       "power": 11,
+       "trophies": 1816
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 6,
+       "damageDealt": 48940,
+       "healing": 32220,
+       "damageTaken": 57986,
+       "modeStat": {
+        "type": "hotZoneTime",
+        "value": 40
+       }
+      }
+     }
+    ]
+   ]
+  }
+ }
+}
