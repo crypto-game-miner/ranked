@@ -64,8 +64,14 @@ for k in keep[-ROT_DAYS:]:
 maps = {mode: [m for m, g in sorted(d.items(), key=lambda x: -x[1]) if g >= 20][:8] for mode, d in cnt.items()}
 out = {"updated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "maps": maps,
        "wr": {m: dict(v) for m, v in wr.items()}}
+off = get(API + "/brawlers") or {"items": []}
+cl = {}
 bro = get("https://api.brawlify.com/v1/brawlers", auth=False)
-if bro: out["brawlers"] = [{"n": b["name"].title(), "c": CLS.get(b["class"]["name"], b["class"]["name"])} for b in bro.get("list", [])]
+for b in (bro or {}).get("list", []):
+    cl[b["name"].title()] = CLS.get(b["class"]["name"], b["class"]["name"])
+names = sorted({b["name"].title() for b in off["items"]} | set(cl))
+out["brawlers"] = [{"n": n, "c": cl.get(n, "Damage")} for n in names]
+print("бойцов:", len(names), "| с известным классом:", len(cl))
 json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(st, open("state.json", "w"), separators=(",", ":"))
 print("готово:", new, "новых боёв, всего в окне", len(st["seen"]))
