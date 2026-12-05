@@ -83,7 +83,8 @@ const MODES=[
 const BEATS={Assassin:['Marksman','Thrower','Support'],Marksman:['Tank','Controller'],Tank:['Assassin','Damage'],Thrower:['Tank','Controller'],Controller:['Assassin','Damage'],Damage:['Support','Thrower'],Support:['Controller','Tank']};
 const LIM={ban:6,ally:3,enemy:3},K=8,PW=.9,CW=1.2;
 const hs=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-let D=null;function applyD(d){D=d;if(d.maps)MODES.forEach(m=>{if(d.maps[m.n])m.m=d.maps[m.n]});if(d.brawlers){const ok=d.brawlers.filter(b=>CL[b.c]);if(ok.length)BR.splice(0,BR.length,...ok)}}
+const srt=()=>BR.sort((a,b)=>a.n.localeCompare(b.n,'en',{numeric:true}));srt();
+let D=null;function applyD(d){D=d;if(d.maps)MODES.forEach(m=>{if(d.maps[m.n])m.m=d.maps[m.n]});if(d.brawlers){const ok=d.brawlers.filter(b=>CL[b.c]);if(ok.length)BR.splice(0,BR.length,...ok)}srt()}
 try{const t=localStorage.getItem('rp_data');if(t)applyD(JSON.parse(t))}catch(e){}
 const gwr=(n,M,map)=>{if(D){const d=D.wr&&D.wr[map]&&D.wr[map][n];return d?(d[0]+15)/(d[1]+30)*100:50}const b=BR.find(x=>x.n==n);return 50+((hs(n+M.n)%90)-45)/12+(M.b[b.c]||0)+((hs(n+map)%50)-25)/10};
 const cls=n=>BR.find(b=>b.n==n).c;
