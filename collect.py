@@ -29,7 +29,7 @@ try: st = json.load(open("state.json"))
 except Exception: st = {}
 if st.get("ver") != 2: st = {"ver": 2}
 for k, v in (("seen", {}), ("days", {}), ("rk", {}), ("last", {})): st.setdefault(k, v)
-now = int(time.time()); stats = {"profiles": 0, "reads": defaultdict(int), "battles": defaultdict(int)}
+now = int(time.time()); stats = {"pairbattles": 0, "profiles": 0, "reads": defaultdict(int), "battles": defaultdict(int)}
 
 def rank_of(tag):
     e = st["rk"].get(tag)
@@ -74,6 +74,7 @@ while queue and reads < MAXP and stats["profiles"] < calls_cap:
         lk = mode + "|" + m; st.setdefault("last", {})[lk] = max(st["last"].get(lk, ""), it["battleTime"])
         bb = dd["b"].setdefault(bk, {"w": {}, "v": {}, "t": {}, "n": 0}); bb["n"] += 1; stats["battles"][bk] += 1
         mp = bk in MAPPAIR
+        if mp: stats["pairbattles"] += 1
         vm = bb.setdefault("vm", {}).setdefault(m, {}) if mp else None
         tm = bb.setdefault("tm", {}).setdefault(m, {}) if mp else None
         for i, t in enumerate(teams):
@@ -113,7 +114,7 @@ def build(target):
     cut = lambda T: {a: {b: v for b, v in d.items() if v[1] >= 3} for a, d in T.items()}
     res = {"wr": {m: dict(v) for m, v in wr.items()}, "vs": cut(vs), "with": cut(tw)}
     if target in MAPPAIR:
-        cm = lambda T: {m: {a: {b: v for b, v in d.items() if v[1] >= 6} for a, d in A.items()} for m, A in T.items()}
+        cm = lambda T: {m: {a: {b: v for b, v in d.items() if v[1] >= 4} for a, d in A.items()} for m, A in T.items()}
         res["vm"], res["tm"] = cm(vm), cm(tm)
         def tomode(T):
             o = {}
@@ -123,7 +124,7 @@ def build(target):
                 for a, d in A.items():
                     for b, (w, g) in d.items():
                         x = o.setdefault(md, {}).setdefault(a, {}).setdefault(b, [0, 0]); x[0] += w; x[1] += g
-            return {md: {a: {b: v for b, v in d.items() if v[1] >= 5} for a, d in A.items()} for md, A in o.items()}
+            return {md: {a: {b: v for b, v in d.items() if v[1] >= 3} for a, d in A.items()} for md, A in o.items()}
         res["vo"], res["to"] = tomode(vm), tomode(tm)
     return res, n
 
@@ -155,5 +156,7 @@ out["brawlers"] = [{"n": n, "c": cl.get(n) or BUILTIN.get(n) or FIX.get(n, "?")}
 json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(st, open("state.json", "w"), separators=(",", ":"))
 json.dump({"profiles": stats["profiles"], "reads": stats["reads"], "new_battles": stats["battles"], "window_battles": counts,
-           "known_players": len(st["rk"])}, open("diag.json", "w"), ensure_ascii=False, indent=1)
+           "known_players": len(st["rk"]),
+           "pair_battles_this_run": stats["pairbattles"],
+           "pair_entries": {tg: {k: sum(len(d) for A in ranks[tg].get(k, {}).values() for d in A.values()) for k in ("vm", "vo")} for tg in MAPPAIR if tg in ranks}}, open("diag.json", "w"), ensure_ascii=False, indent=1)
 print("готово. новых боёв по рангам:", dict(stats["battles"]), "| в окне:", counts)
