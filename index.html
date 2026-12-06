@@ -116,7 +116,7 @@ function one(T,key,a,b){const o=T&&T[a]&&T[a][b],base=ovr(T,key,a);if(!o||o[1]<1
 function calc(){const m=M(),used=[...S.ban,...S.ally,...S.enemy];
 return BR.filter(b=>!used.includes(b.n)&&!(S.own[b.n]&&S.onlyOwn)).map(b=>{const base=gwr(b.n,m,S.map);let c=0;
 const parts=[],V=D&&D.vs,W=D&&D.with;
-S.enemy.forEach(e=>{const d=dltM('v',b.n,e);if(d!==null){c+=d*.8;const o=(V&&V[b.n]&&V[b.n][e])||(D&&D.A&&D.A.vs&&D.A.vs[b.n]&&D.A.vs[b.n][e]);const om=D&&D.vm&&S.map&&D.vm[S.map]&&D.vm[S.map][b.n]&&D.vm[S.map][b.n][e];parts.push(['Против '+e+(om?' ('+om[1]+' на карте)':o?' ('+o[1]+' игр)':''),d*.8])}else{const ec=cls(e);let t=0;if(BEATS[b.c].includes(ec))t+=CW;if(BEATS[ec].includes(b.c))t-=CW;if(t){c+=t;parts.push(['Против '+e+' (класс)',t])}}});
+S.enemy.forEach(e=>{const d=dltM('v',b.n,e);if(d!==null){c+=d*.8;const o=(V&&V[b.n]&&V[b.n][e])||(D&&D.A&&D.A.vs&&D.A.vs[b.n]&&D.A.vs[b.n][e]);const om=D&&D.vm&&S.map&&D.vm[S.map]&&D.vm[S.map][b.n]&&D.vm[S.map][b.n][e];parts.push(['Против '+e+(om?' ('+om[1]+' на карте)':o?' ('+o[1]+' игр, все карты)':''),d*.8])}else{const ec=cls(e);let t=0;if(BEATS[b.c].includes(ec))t+=CW;if(BEATS[ec].includes(b.c))t-=CW;if(t){c+=t;parts.push(['Против '+e+' (класс)',t])}}});
 S.ally.forEach(a=>{const d=dltM('w',b.n,a);if(d!==null){c+=d*.6;parts.push(['С '+a,d*.6])}else if(cls(a)==b.c){c-=1;parts.push(['Дубль класса: '+a,-1])}});
 let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dltM('v',e.n,b.n);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
