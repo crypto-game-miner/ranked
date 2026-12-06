@@ -115,8 +115,22 @@ def build(target):
     if target in MAPPAIR:
         cm = lambda T: {m: {a: {b: v for b, v in d.items() if v[1] >= 6} for a, d in A.items()} for m, A in T.items()}
         res["vm"], res["tm"] = cm(vm), cm(tm)
+        def tomode(T):
+            o = {}
+            for m, A in T.items():
+                md = map2mode.get(m)
+                if not md: continue
+                for a, d in A.items():
+                    for b, (w, g) in d.items():
+                        x = o.setdefault(md, {}).setdefault(a, {}).setdefault(b, [0, 0]); x[0] += w; x[1] += g
+            return {md: {a: {b: v for b, v in d.items() if v[1] >= 5} for a, d in A.items()} for md, A in o.items()}
+        res["vo"], res["to"] = tomode(vm), tomode(tm)
     return res, n
 
+map2mode = {}
+for k in keep:
+    for mode, ms in st["days"][k]["c"].items():
+        for m in ms: map2mode[m] = mode
 ranks, counts = {}, {}
 for tg in ("all",) + BUCKETS: ranks[tg], counts[tg] = build(tg)
 cnt = defaultdict(lambda: defaultdict(int))
