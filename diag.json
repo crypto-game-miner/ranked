@@ -7,17 +7,17 @@
   "masters": 371
  },
  "new_battles": {
-  "mythic": 845,
-  "low": 837,
-  "legendary": 3295,
-  "masters": 3387
+  "mythic": 437,
+  "legendary": 1525,
+  "masters": 1523,
+  "low": 550
  },
  "window_battles": {
-  "all": 47221,
-  "low": 7314,
-  "mythic": 5980,
-  "legendary": 18787,
-  "masters": 15140
+  "all": 50802,
+  "low": 7645,
+  "mythic": 6354,
+  "legendary": 20232,
+  "masters": 16571
  },
- "known_players": 1611
+ "known_players": 1612
 }
