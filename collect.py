@@ -9,12 +9,17 @@ SEEDS = ["#" + t.strip().lstrip("#").upper() for t in os.environ.get("SEED_TAGS"
 MODES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist",
          "bounty": "Bounty", "hotZone": "Hot Zone", "knockout": "Knockout"}
 CLS = {"Damage Dealer": "Damage", "Artillery": "Thrower"}
+MAPPAIR = {x.strip() for x in os.environ.get("MAP_PAIR_RANKS", "legendary").split(",") if x.strip()}
+BUILTIN = {"Shelly": "Damage", "Colt": "Marksman", "Bull": "Tank", "Brock": "Marksman", "Rico": "Marksman", "Spike": "Damage", "Barley": "Thrower", "Jessie": "Support", "Nita": "Damage", "Dynamike": "Thrower", "El Primo": "Tank", "Mortis": "Assassin", "Crow": "Assassin", "Poco": "Support", "Bo": "Controller", "Piper": "Marksman", "Pam": "Support", "Tara": "Damage", "Darryl": "Tank", "Penny": "Thrower", "Frank": "Tank", "Gene": "Controller", "Tick": "Thrower", "Leon": "Assassin", "Rosa": "Tank", "Carl": "Damage", "Bibi": "Tank", "8-Bit": "Damage", "Sandy": "Controller", "Bea": "Marksman", "Emz": "Controller", "Mr. P": "Thrower", "Max": "Support", "Jacky": "Tank", "Gale": "Controller", "Nani": "Marksman", "Surge": "Damage", "Colette": "Damage", "Amber": "Damage", "Lou": "Controller", "Byron": "Support", "Edgar": "Assassin", "Stu": "Assassin", "Belle": "Marksman", "Squeak": "Controller", "Grom": "Thrower", "Buzz": "Assassin", "Griff": "Damage", "Ash": "Tank", "Lola": "Damage", "Fang": "Assassin", "Eve": "Thrower", "Mandy": "Marksman"}
 KEEP_DAYS, ROT_DAYS, RK_TTL, CAP = 7, 2, 3 * 86400, 0.4
 BUCKETS = ("low", "mythic", "legendary", "masters")
 bucket = lambda r: "low" if r <= 12 else "mythic" if r <= 15 else "legendary" if r <= 18 else "masters"
 
+def add(d, k, won):
+    x = d.setdefault(k, [0, 0]); x[1] += 1; x[0] += won
+
 def get(url, auth=True):
-    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + KEY} if auth else {})
+    req = urllib.request.Request(url, headers=({"Authorization": "Bearer " + KEY} if auth else {}) | {"User-Agent": "Mozilla/5.0 RankedPick"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r: return json.load(r)
     except Exception as e:
@@ -68,15 +73,20 @@ while queue and reads < MAXP and stats["profiles"] < calls_cap:
         dd["c"].setdefault(mode, {}); dd["c"][mode][m] = dd["c"][mode].get(m, 0) + 1
         lk = mode + "|" + m; st.setdefault("last", {})[lk] = max(st["last"].get(lk, ""), it["battleTime"])
         bb = dd["b"].setdefault(bk, {"w": {}, "v": {}, "t": {}, "n": 0}); bb["n"] += 1; stats["battles"][bk] += 1
+        mp = bk in MAPPAIR
+        vm = bb.setdefault("vm", {}).setdefault(m, {}) if mp else None
+        tm = bb.setdefault("tm", {}).setdefault(m, {}) if mp else None
         for i, t in enumerate(teams):
             for p in t:
                 a = p["brawler"]["name"].title(); won = int(i == win)
                 c = bb["w"].setdefault(m, {}).setdefault(a, [0, 0]); c[1] += 1; c[0] += won
                 for q in teams[1 - i]:
-                    x = bb["v"].setdefault(a + "|" + q["brawler"]["name"].title(), [0, 0]); x[1] += 1; x[0] += won
+                    key = a + "|" + q["brawler"]["name"].title(); add(bb["v"], key, won)
+                    if mp: add(vm, key, won)
                 for q in t:
                     if q is not p:
-                        x = bb["t"].setdefault(a + "|" + q["brawler"]["name"].title(), [0, 0]); x[1] += 1; x[0] += won
+                        key = a + "|" + q["brawler"]["name"].title(); add(bb["t"], key, won)
+                        if mp: add(tm, key, won)
     if reads % 50 == 0: print(reads, "логов,", stats["profiles"], "профилей,", dict(stats["battles"]))
 
 keep = sorted(st["days"])[-KEEP_DAYS:]
@@ -85,7 +95,7 @@ st["seen"] = {h: d for h, d in st["seen"].items() if d in st["days"]}
 if len(st["rk"]) > 30000: st["rk"] = dict(sorted(st["rk"].items(), key=lambda x: -x[1][1])[:30000])
 
 def build(target):
-    wr = defaultdict(lambda: defaultdict(lambda: [0, 0])); vs = defaultdict(dict); tw = defaultdict(dict); n = 0
+    wr = defaultdict(lambda: defaultdict(lambda: [0, 0])); vs = defaultdict(dict); tw = defaultdict(dict); n = 0; vm = {}; tm = {}
     for k in keep:
         for bn, bb in st["days"][k]["b"].items():
             if target != "all" and bn != target: continue
@@ -95,8 +105,17 @@ def build(target):
             for src, dst in (("v", vs), ("t", tw)):
                 for key, (w, g) in bb[src].items():
                     x1, x2 = key.split("|"); x = dst[x1].setdefault(x2, [0, 0]); x[0] += w; x[1] += g
+            if target in MAPPAIR:
+                for src, dst in (("vm", vm), ("tm", tm)):
+                    for m, pairs in bb.get(src, {}).items():
+                        for key, (w, g) in pairs.items():
+                            x1, x2 = key.split("|"); x = dst.setdefault(m, {}).setdefault(x1, {}).setdefault(x2, [0, 0]); x[0] += w; x[1] += g
     cut = lambda T: {a: {b: v for b, v in d.items() if v[1] >= 3} for a, d in T.items()}
-    return {"wr": {m: dict(v) for m, v in wr.items()}, "vs": cut(vs), "with": cut(tw)}, n
+    res = {"wr": {m: dict(v) for m, v in wr.items()}, "vs": cut(vs), "with": cut(tw)}
+    if target in MAPPAIR:
+        cm = lambda T: {m: {a: {b: v for b, v in d.items() if v[1] >= 6} for a, d in A.items()} for m, A in T.items()}
+        res["vm"], res["tm"] = cm(vm), cm(tm)
+    return res, n
 
 ranks, counts = {}, {}
 for tg in ("all",) + BUCKETS: ranks[tg], counts[tg] = build(tg)
@@ -115,9 +134,10 @@ off = get(API + "/brawlers") or {"items": []}
 cl = {}
 bro = get("https://api.brawlify.com/v1/brawlers", auth=False)
 for b in (bro or {}).get("list", []): cl[b["name"].title()] = CLS.get(b["class"]["name"], b["class"]["name"])
+print("классов из Brawlify:", len(cl))
 names = sorted({b["name"].title() for b in off["items"]} | set(cl))
 FIX = {"Rey": "Marksman", "Ruby": "Damage"}  # новые бойцы, которых может не быть в Brawlify
-out["brawlers"] = [{"n": n, "c": cl.get(n) or FIX.get(n, "Damage")} for n in names]
+out["brawlers"] = [{"n": n, "c": cl.get(n) or BUILTIN.get(n) or FIX.get(n, "?")} for n in names]
 json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(st, open("state.json", "w"), separators=(",", ":"))
 json.dump({"profiles": stats["profiles"], "reads": stats["reads"], "new_battles": stats["battles"], "window_battles": counts,
