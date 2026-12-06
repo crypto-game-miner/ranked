@@ -60,6 +60,7 @@ h2{font-size:28px;margin:18px 0 4px;letter-spacing:-.5px}.sub{color:var(--mu);ma
 .bd{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:3px 9px;font-weight:700}.bd.g1{border-color:#8a7424;color:var(--gold)}.bd.w{border-color:#7a3a36;color:var(--bad)}
 .sb{color:var(--mu);font-size:13.5px}.fit{text-align:center;font-size:28px;font-weight:800;line-height:1}.fit small{display:block;font-size:11px;color:var(--mu);letter-spacing:.08em;margin-top:3px}
 .dt{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);font-size:13.5px;display:grid;gap:4px}.dt div{display:flex;justify-content:space-between}
+.cp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 44px}.bd.gr{border-color:#1f6b45;color:var(--ok)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .mod{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:20}.mod.o{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;max-height:80%;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px))}
@@ -116,6 +117,10 @@ const mn=MODES[S.mi].n,O=OT&&OT[mn]&&OT[mn][a]&&OT[mn][a][b];if(O&&O[1]>=3){pg=(
 const Mm=MT&&S.map&&MT[S.map]&&MT[S.map][a]&&MT[S.map][a][b];if(Mm&&Mm[1]>=3){pg=(Mm[0]+20*pg/100)/(Mm[1]+20)*100;used=1;n=Mm[1]+20}
 const r=used?pg-base:d0;if(r===null)return null;return Math.sign(r)*Math.max(0,Math.abs(r)-50/Math.sqrt(Math.max(n,1)))}
 function one(T,key,a,b){const o=T&&T[a]&&T[a][b],base=ovr(T,key,a);if(!o||o[1]<15||base===null)return null;LASTN=o[1];return(o[0]+50*base/100)/(o[1]+50)*100-base}
+function mrow(mp){return D&&((D.wr&&D.wr[mp])||(D.A&&D.A.wr&&D.A.wr[mp]))||null}
+const TOT={},CWC={};
+function mapTot(mp){const k=(D&&D.updated)+RK+mp;if(TOT[k]===undefined){const r=mrow(mp);let t=0;if(r)for(const n in r)t+=r[n][1];TOT[k]=t}return TOT[k]}
+function clsWr(mode,c){const k=(D&&D.updated)+RK+mode;if(!CWC[k]){const acc={};MODES[S.mi].m.forEach(mp=>{const r=mrow(mp);if(r)for(const n in r){const cc=(BR.find(x=>x.n==n)||{}).c;if(!cc)continue;const a=acc[cc]=acc[cc]||[0,0];a[0]+=r[n][0];a[1]+=r[n][1]}});CWC[k]=acc}const a=CWC[k][c];return a&&a[1]>=100?a[0]/a[1]*100:null}
 function calc(all){const m=M(),used=[...S.ban,...S.ally,...S.enemy];
 return BR.filter(b=>!used.includes(b.n)&&!(S.own[b.n]&&S.onlyOwn&&!all)).map(b=>{const base=gwr(b.n,m,S.map);let c=0;
 const parts=[],V=D&&D.vs,W=D&&D.with;
@@ -125,15 +130,17 @@ let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dltM('v',e.n,b.n);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
 if(top.length){risk=Math.min(3,top.reduce((q,t)=>q+Math.min(t[1],6),0)/2*.4*rem/3);c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
 const p=pst(b.n,S.map);const adj=p.adj;const nd=!!D&&!(D.wr&&D.wr[S.map]&&D.wr[S.map][b.n])&&!(D.A&&D.A.wr&&D.A.wr[S.map]&&D.A.wr[S.map][b.n]);const s=base+c+adj-(nd?6:0);
-return{b,base,c,adj,p,s,parts,risk,nd,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
+const mr=mrow(S.map),g=mr&&mr[b.n]?mr[b.n][1]:0,tot=mapTot(S.map),pr=D&&tot?g/(tot/6)*100:null,cw=clsWr(m.n,b.c),tr=cw===null?50:Math.round(Math.max(0,Math.min(100,50+(cw-50)*6))),mf=D?Math.round(Math.max(0,Math.min(100,50+(base-50)*3.2))):null;
+return{b,base,c,adj,p,s,parts,risk,nd,g,pr,cw,tr,mf,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
 S.onlyOwn=true;
 function slots(k,col,t){let h=`<div class="box" style="--l:${col}"><div class="bt"><span>${t}</span><em>${S[k].length}/${LIM[k]}</em></div><div class="sl">`;
 for(let i=0;i<LIM[k];i++){const v=S[k][i];h+=v?`<button class="sq f" style="background:${CL[cls(v)]}" onclick="S['${k}'].splice(${i},1);R()">${v[0]}</button>`:`<button class="sq" onclick="openP('${k}')">+</button>`}return h+'</div></div>'}
 function card(x,i,open){const p=x.p,bad=p.gm>=2&&p.adj<=-1.5,good=p.gm>=2&&p.adj>=1.5;
+const chips=x.mf!==null?'<div class="cp"><span class="bd '+(x.mf>=65?'gr':'')+'">Map fit '+x.mf+'</span><span class="bd '+(x.tr>=65?'gr':'')+'">Traits '+x.tr+'</span>'+(x.pr!==null?'<span class="bd">Pick '+x.pr.toFixed(1)+'%</span>':'')+'</div>':'';
 const why=x.nd?'Мало данных':x.risk>=1.5?'Легко законтрить':bad?'Тебе не заходит':good?'Твой боец':x.c>0.5?'Контрит врагов':x.base>=53?'Сильный на карте':x.base>=51?'Хорош на карте':'Нейтральный';
 const bg=i==0?'<span class="bd g1">Лучший из доступных</span>':bad?'<span class="bd w">Осторожно</span>':x.fit>=65?'<span class="bd">Сильный пик</span>':'';
-return`<div class="pk ${i==0?'top':''}"><button class="pr" onclick="S.open=S.open=='${x.b.n}'?null:'${x.b.n}';R()"><div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${av(x.b.n)}<div class="g"><div class="nm">${x.b.n} ${bg}</div><div class="sb">${RU[x.b.c]} · ${why}</div></div><div class="fit">${x.fit}<small>FIT</small></div><span style="color:var(--mu)">${open?'⌃':'⌄'}</span></button>
-${open?`<div class="dt"><div><span>Общий винрейт на карте</span><b>${x.base.toFixed(1)}%</b></div><div><span>Контрпик / состав</span><b class="${x.c>0?'ok':x.c<0?'bad':''}">${x.c>0?'+':''}${x.c.toFixed(1)}</b></div>${x.parts.map(t=>`<div><span>${t[0]}</span><b class="${t[1]>0?'ok':'bad'}">${t[1]>0?'+':''}${t[1].toFixed(1)}</b></div>`).join('')}<div><span>Твоя оценка</span><b>${p.g?(p.mavg?'★'+p.mavg.toFixed(1)+' на карте ('+p.gm+')':'на карте нет')+' · всего ★'+p.oavg.toFixed(1)+' ('+p.g+')':'нет оценок'}</b></div><div><span>Поправка на твою игру</span><b class="${x.adj>0?'ok':x.adj<0?'bad':''}">${x.adj>0?'+':''}${x.adj.toFixed(1)}</b></div></div>`:''}</div>`}
+return`<div class="pk ${i==0?'top':''}"><button class="pr" onclick="S.open=S.open=='${x.b.n}'?null:'${x.b.n}';R()"><div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${av(x.b.n)}<div class="g"><div class="nm">${x.b.n} ${bg}</div><div class="sb">${RU[x.b.c]} · ${why}</div></div><div class="fit">${x.fit}<small>FIT</small></div><span style="color:var(--mu)">${open?'⌃':'⌄'}</span></button>${chips}
+${open?`<div class="dt"><div><span>Винрейт на карте</span><b>${x.base.toFixed(1)}%${x.g?' · '+(x.g>=1000?(x.g/1000).toFixed(1)+'k':x.g)+' игр':''}</b></div>${x.pr!==null?`<div><span>Частота выбора на карте</span><b>${x.pr.toFixed(1)}%</b></div>`:''}<div><span>Traits: роль «${RU[x.b.c]}» в этом режиме</span><b>${x.cw===null?'нет данных':x.cw.toFixed(1)+'% винрейт'}</b></div><div><span>Контрпик / состав</span><b class="${x.c>0?'ok':x.c<0?'bad':''}">${x.c>0?'+':''}${x.c.toFixed(1)}</b></div>${x.parts.map(t=>`<div><span>${t[0]}</span><b class="${t[1]>0?'ok':'bad'}">${t[1]>0?'+':''}${t[1].toFixed(1)}</b></div>`).join('')}<div><span>Твоя оценка</span><b>${p.g?(p.mavg?'★'+p.mavg.toFixed(1)+' на карте ('+p.gm+')':'на карте нет')+' · всего ★'+p.oavg.toFixed(1)+' ('+p.g+')':'нет оценок'}</b></div><div><span>Поправка на твою игру</span><b class="${x.adj>0?'ok':x.adj<0?'bad':''}">${x.adj>0?'+':''}${x.adj.toFixed(1)}</b></div></div>`:''}</div>`}
 function draft(){const r=calc(),show=S.all?r.slice(0,20):r.slice(0,5);
 app.innerHTML=`<div class="hd"><button class="ib" onclick="go('map')">‹ Новый драфт</button><span class="sp"></span><button class="pill" onclick="cycRk()">${RKN[RK]||'Все'}</button><span class="pill r">Ranked</span><button class="ib" onclick="go('home')">🏠</button></div><div class="mh" style="--c:${M().c};border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)"><div class="mi">${M().i}</div><div><h2 style="font-size:26px">${S.map}</h2><div class="sub" style="margin:0">${M().n}</div></div></div>
 <div style="margin-top:14px">${slots('ban','#8a90a8','БАНЫ')}</div><div class="cols">${slots('ally','var(--you)','ТВОЯ КОМАНДА')}${slots('enemy','var(--foe)','ВРАГИ')}</div>
