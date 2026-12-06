@@ -66,6 +66,7 @@ while queue and reads < MAXP and stats["profiles"] < calls_cap:
         m = ev.get("map") or "?"
         dd = st["days"].setdefault(day, {"c": {}, "b": {}})
         dd["c"].setdefault(mode, {}); dd["c"][mode][m] = dd["c"][mode].get(m, 0) + 1
+        lk = mode + "|" + m; st.setdefault("last", {})[lk] = max(st["last"].get(lk, ""), it["battleTime"])
         bb = dd["b"].setdefault(bk, {"w": {}, "v": {}, "t": {}, "n": 0}); bb["n"] += 1; stats["battles"][bk] += 1
         for i, t in enumerate(teams):
             for p in t:
@@ -103,7 +104,11 @@ cnt = defaultdict(lambda: defaultdict(int))
 for k in keep[-ROT_DAYS:]:
     for mode, ms in st["days"][k]["c"].items():
         for m, c in ms.items(): cnt[mode][m] += c
-maps = {mode: [m for m, g in sorted(d.items(), key=lambda x: -x[1]) if g >= 20][:8] for mode, d in cnt.items()}
+from datetime import datetime, timedelta
+tp = lambda x: datetime.strptime(x[:15], "%Y%m%dT%H%M%S")
+last = st.get("last", {}); lim = tp(max(last.values())) - timedelta(hours=12) if last else None
+maps = {mode: [m for m, g in sorted(d.items(), key=lambda x: -x[1]) if g >= 5 and (lim is None or tp(last.get(mode + "|" + m, "19700101T000000")) >= lim)][:8]
+        for mode, d in cnt.items()}
 out = {"updated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "maps": maps, "ranks": ranks, "counts": counts}
 
 off = get(API + "/brawlers") or {"items": []}
