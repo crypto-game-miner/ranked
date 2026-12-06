@@ -23,7 +23,7 @@ def get(url, auth=True):
 try: st = json.load(open("state.json"))
 except Exception: st = {}
 if st.get("ver") != 2: st = {"ver": 2}
-for k, v in (("seen", {}), ("days", {}), ("rk", {})): st.setdefault(k, v)
+for k, v in (("seen", {}), ("days", {}), ("rk", {}), ("last", {})): st.setdefault(k, v)
 now = int(time.time()); stats = {"profiles": 0, "reads": defaultdict(int), "battles": defaultdict(int)}
 
 def rank_of(tag):
