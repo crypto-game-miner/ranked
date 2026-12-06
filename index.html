@@ -109,12 +109,13 @@ function pst(n,map){const o=S.me[n]||{};let sA=0,cA=0;for(const k in o){sA+=o[k]
 const OV={};
 function ovr(T,key,n){const k=(D&&D.updated)+RK+key+n;if(OV[k]!==undefined)return OV[k];let w=0,g=0;const o=T&&T[n];if(o)for(const q in o){w+=o[q][0];g+=o[q][1]}return OV[k]=g?w/g*100:null}
 function dlt(T,key,a,b,AT){let r=one(T,key,a,b);if(r===null&&AT)r=one(AT,'A'+key,a,b);return r}
+let LASTN=0;
 function dltM(kind,a,b){const T=D&&(kind=='v'?D.vs:D.with),AT=D&&D.A&&(kind=='v'?D.A.vs:D.A.with),MT=D&&(kind=='v'?D.vm:D.tm),OT=D&&(kind=='v'?D.vo:D.to);
-const d0=dlt(T,kind,a,b,AT),base=ovr(T,kind,a);if(base===null)return d0;let pg=base+(d0||0),used=0;
-const mn=MODES[S.mi].n,O=OT&&OT[mn]&&OT[mn][a]&&OT[mn][a][b];if(O&&O[1]>=3){pg=(O[0]+25*pg/100)/(O[1]+25)*100;used=1}
-const Mm=MT&&S.map&&MT[S.map]&&MT[S.map][a]&&MT[S.map][a][b];if(Mm&&Mm[1]>=3){pg=(Mm[0]+20*pg/100)/(Mm[1]+20)*100;used=1}
-return used?pg-base:d0}
-function one(T,key,a,b){const o=T&&T[a]&&T[a][b],base=ovr(T,key,a);if(!o||o[1]<15||base===null)return null;return(o[0]+50*base/100)/(o[1]+50)*100-base}
+LASTN=0;const d0=dlt(T,kind,a,b,AT),n0=LASTN,base=ovr(T,kind,a);if(base===null)return d0;let pg=base+(d0||0),used=0,n=n0+50;
+const mn=MODES[S.mi].n,O=OT&&OT[mn]&&OT[mn][a]&&OT[mn][a][b];if(O&&O[1]>=3){pg=(O[0]+25*pg/100)/(O[1]+25)*100;used=1;n=O[1]+25}
+const Mm=MT&&S.map&&MT[S.map]&&MT[S.map][a]&&MT[S.map][a][b];if(Mm&&Mm[1]>=3){pg=(Mm[0]+20*pg/100)/(Mm[1]+20)*100;used=1;n=Mm[1]+20}
+const r=used?pg-base:d0;if(r===null)return null;return Math.sign(r)*Math.max(0,Math.abs(r)-50/Math.sqrt(Math.max(n,1)))}
+function one(T,key,a,b){const o=T&&T[a]&&T[a][b],base=ovr(T,key,a);if(!o||o[1]<15||base===null)return null;LASTN=o[1];return(o[0]+50*base/100)/(o[1]+50)*100-base}
 function calc(all){const m=M(),used=[...S.ban,...S.ally,...S.enemy];
 return BR.filter(b=>!used.includes(b.n)&&!(S.own[b.n]&&S.onlyOwn&&!all)).map(b=>{const base=gwr(b.n,m,S.map);let c=0;
 const parts=[],V=D&&D.vs,W=D&&D.with;
@@ -122,7 +123,7 @@ S.enemy.forEach(e=>{const d=dltM('v',b.n,e);if(d!==null){c+=d*.8;const o=(V&&V[b
 S.ally.forEach(a=>{const d=dltM('w',b.n,a);if(d!==null){c+=d*.6;parts.push(['С '+a,d*.6])}else if(cls(a)==b.c){c-=1;parts.push(['Дубль класса: '+a,-1])}});
 let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dltM('v',e.n,b.n);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
-if(top.length){risk=top.reduce((q,t)=>q+t[1],0)/2*.8*rem/3;c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
+if(top.length){risk=Math.min(3,top.reduce((q,t)=>q+Math.min(t[1],6),0)/2*.4*rem/3);c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
 const p=pst(b.n,S.map);const adj=p.adj;const nd=!!D&&!(D.wr&&D.wr[S.map]&&D.wr[S.map][b.n])&&!(D.A&&D.A.wr&&D.A.wr[S.map]&&D.A.wr[S.map][b.n]);const s=base+c+adj-(nd?6:0);
 return{b,base,c,adj,p,s,parts,risk,nd,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
 S.onlyOwn=true;
