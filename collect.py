@@ -3,7 +3,7 @@
 Env: BS_KEY (обяз.), BS_BASE (прокси), SEED_TAGS (твои теги через запятую — стартовые игроки). Аргумент: лимит логов."""
 import os, sys, json, time, random, hashlib, urllib.request, urllib.parse
 from collections import defaultdict, deque
-KEY = os.environ["BS_KEY"]; MAXP = int(sys.argv[1]) if len(sys.argv) > 1 else 1500
+KEY = os.environ["BS_KEY"]; MAXP = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 API = os.environ.get("BS_BASE", "https://bsproxy.royaleapi.dev/v1")
 SEEDS = ["#" + t.strip().lstrip("#").upper() for t in os.environ.get("SEED_TAGS", "").split(",") if t.strip()]
 MODES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist",
@@ -11,8 +11,9 @@ MODES = {"gemGrab": "Gem Grab", "brawlBall": "Brawl Ball", "heist": "Heist",
 CLS = {"Damage Dealer": "Damage", "Artillery": "Thrower"}
 MAPPAIR = {x.strip() for x in os.environ.get("MAP_PAIR_RANKS", "legendary").split(",") if x.strip()}
 BUILTIN = {"Shelly": "Damage", "Colt": "Marksman", "Bull": "Tank", "Brock": "Marksman", "Rico": "Marksman", "Spike": "Damage", "Barley": "Thrower", "Jessie": "Support", "Nita": "Damage", "Dynamike": "Thrower", "El Primo": "Tank", "Mortis": "Assassin", "Crow": "Assassin", "Poco": "Support", "Bo": "Controller", "Piper": "Marksman", "Pam": "Support", "Tara": "Damage", "Darryl": "Tank", "Penny": "Thrower", "Frank": "Tank", "Gene": "Controller", "Tick": "Thrower", "Leon": "Assassin", "Rosa": "Tank", "Carl": "Damage", "Bibi": "Tank", "8-Bit": "Damage", "Sandy": "Controller", "Bea": "Marksman", "Emz": "Controller", "Mr. P": "Thrower", "Max": "Support", "Jacky": "Tank", "Gale": "Controller", "Nani": "Marksman", "Surge": "Damage", "Colette": "Damage", "Amber": "Damage", "Lou": "Controller", "Byron": "Support", "Edgar": "Assassin", "Stu": "Assassin", "Belle": "Marksman", "Squeak": "Controller", "Grom": "Thrower", "Buzz": "Assassin", "Griff": "Damage", "Ash": "Tank", "Lola": "Damage", "Fang": "Assassin", "Eve": "Thrower", "Mandy": "Marksman"}
-KEEP_DAYS, ROT_DAYS, RK_TTL, CAP = 7, 2, 3 * 86400, 0.4
-BUCKETS = ("low", "mythic", "legendary", "masters")
+KEEP_DAYS, ROT_DAYS, RK_TTL = 7, 2, 3 * 86400
+CAPS = {"mythic": 0.2, "legendary": 0.5, "masters": 0.3}
+BUCKETS = ("mythic", "legendary", "masters")
 bucket = lambda r: "low" if r <= 12 else "mythic" if r <= 15 else "legendary" if r <= 18 else "masters"
 
 def add(d, k, won):
@@ -50,7 +51,7 @@ while queue and reads < MAXP and stats["profiles"] < calls_cap:
     r = rank_of(tag)
     if r is None: continue
     bk = bucket(r)
-    if stats["reads"][bk] >= MAXP * CAP: continue
+    if bk not in CAPS or stats["reads"][bk] >= MAXP * CAPS[bk]: continue
     log = get(API + "/players/" + urllib.parse.quote(tag) + "/battlelog"); time.sleep(0.05)
     reads += 1; stats["reads"][bk] += 1
     for it in (log or {}).get("items", []):
@@ -99,7 +100,7 @@ def build(target):
     wr = defaultdict(lambda: defaultdict(lambda: [0, 0])); vs = defaultdict(dict); tw = defaultdict(dict); n = 0; vm = {}; tm = {}
     for k in keep:
         for bn, bb in st["days"][k]["b"].items():
-            if target != "all" and bn != target: continue
+            if bn not in BUCKETS or (target != "all" and bn != target): continue
             n += bb.get("n", 0)
             for m, bs in bb["w"].items():
                 for br, (w, g) in bs.items(): wr[m][br][0] += w; wr[m][br][1] += g
