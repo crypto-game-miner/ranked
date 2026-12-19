@@ -127,8 +127,8 @@ S.ally.forEach(a=>{const d=dltM('w',b.n,a);if(d!==null){c+=d*.6;parts.push(['С 
 let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dltM('v',e.n,b.n);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
 if(top.length){risk=Math.min(3,top.reduce((q,t)=>q+Math.min(t[1],6),0)/2*.4*rem/3);c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
-const p=pst(b.n,S.map);const adj=p.adj;const nd=!!D&&!(D.wr&&D.wr[S.map]&&D.wr[S.map][b.n]&&D.wr[S.map][b.n][1]>=10);const s=base+c+adj-(nd?6:0);
-const mr=mrow(S.map),g=mr&&mr[b.n]?mr[b.n][1]:0,tot=mapTot(S.map),pr=D&&tot?g/(tot/6)*100:null,cw=clsWr(m.n,b.c),tr=cw===null?50:Math.round(Math.max(0,Math.min(100,50+(cw-50)*6))),mf=D&&!nd?Math.round(Math.max(0,Math.min(100,50+(base-50)*3.2))):null;
+const p=pst(b.n,S.map);const adj=p.adj;const nd=!!D&&!(D.wr&&D.wr[S.map]&&D.wr[S.map][b.n]&&D.wr[S.map][b.n][1]>=10);const mr=mrow(S.map),g=mr&&mr[b.n]?mr[b.n][1]:0,tot=mapTot(S.map),pr=D&&tot?g/(tot/6)*100:null;const pen=!nd&&pr!==null&&pr<1?(1-pr)*6:0;const s=base+c+adj-(nd?6:0)-pen;
+const cw=clsWr(m.n,b.c),tr=cw===null?50:Math.round(Math.max(0,Math.min(100,50+(cw-50)*6))),mf=D&&!nd?Math.round(Math.max(0,Math.min(100,50+(base-50)*3.2))):null;
 return{b,base,c,adj,p,s,parts,risk,nd,g,pr,cw,tr,mf,raw:(D&&D.wr&&D.wr[S.map]&&D.wr[S.map][b.n]&&D.wr[S.map][b.n][1])?D.wr[S.map][b.n][0]/D.wr[S.map][b.n][1]*100:null,fit:Math.max(0,Math.min(99,Math.round(50+(s-50)*2.5)))}}).sort((x,y)=>y.s-x.s)}
 S.onlyOwn=true;
 function slots(k,col,t){let h=`<div class="box" style="--l:${col}"><div class="bt"><span>${t}</span><em>${S[k].length}/${LIM[k]}</em></div><div class="sl">`;
