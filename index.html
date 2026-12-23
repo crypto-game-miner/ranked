@@ -111,9 +111,11 @@ const OV={};
 function ovr(T,key,n){const k=(D&&D.updated)+RK+key+n;if(OV[k]!==undefined)return OV[k];let w=0,g=0;const o=T&&T[n];if(o)for(const q in o){w+=o[q][0];g+=o[q][1]}return OV[k]=g?w/g*100:null}
 function dlt(T,key,a,b,AT){let r=one(T,key,a,b);if(r===null&&AT)r=one(AT,'A'+key,a,b);return r}
 let LASTN=0;
-function dltM(kind,a,b){const T=D&&(kind=='v'?D.vs:D.with),MT=D&&(kind=='v'?D.vm:D.tm),base=ovr(T,kind,a);if(base===null)return null;
-const Mm=MT&&S.map&&MT[S.map]&&MT[S.map][a]&&MT[S.map][a][b];if(!(Mm&&Mm[1]>=3))return null;
-const n=Mm[1]+20,r=(Mm[0]+20*base/100)/n*100-base;return Math.sign(r)*Math.max(0,Math.abs(r)-50/Math.sqrt(n))}
+const MB={};
+function mbase(MT,kind,a){const k=(D&&D.updated)+RK+kind+S.map+a;if(MB[k]!==undefined)return MB[k];let w=0,g=0;const o=MT&&S.map&&MT[S.map]&&MT[S.map][a];if(o)for(const q in o){w+=o[q][0];g+=o[q][1]}return MB[k]=g?w/g*100:null}
+function dltM(kind,a,b){const MT=D&&(kind=='v'?D.vm:D.tm),Mm=MT&&S.map&&MT[S.map]&&MT[S.map][a]&&MT[S.map][a][b];if(!(Mm&&Mm[1]>=3))return null;
+const base=mbase(MT,kind,a);if(base===null)return null;
+const n=Mm[1]+20,r=(Mm[0]+20*base/100)/n*100-base;return Math.sign(r)*Math.max(0,Math.abs(r)-25/Math.sqrt(n))}
 function one(T,key,a,b){const o=T&&T[a]&&T[a][b],base=ovr(T,key,a);if(!o||o[1]<15||base===null)return null;LASTN=o[1];return(o[0]+50*base/100)/(o[1]+50)*100-base}
 function mrow(mp){return D&&((D.wr&&D.wr[mp])||(D.A&&D.A.wr&&D.A.wr[mp]))||null}
 const TOT={},CWC={};
@@ -122,8 +124,8 @@ function clsWr(mode,c){const k=(D&&D.updated)+RK+mode;if(!CWC[k]){const acc={};M
 function calc(all){const m=M(),used=[...S.ban,...S.ally,...S.enemy];
 return BR.filter(b=>!used.includes(b.n)&&!(S.own[b.n]&&S.onlyOwn&&!all)).map(b=>{const base=gwr(b.n,m,S.map);let c=0;
 const parts=[],V=D&&D.vs,W=D&&D.with;
-S.enemy.forEach(e=>{const d=dltM('v',b.n,e);if(d!==null){c+=d*.8;const o=(V&&V[b.n]&&V[b.n][e])||(D&&D.A&&D.A.vs&&D.A.vs[b.n]&&D.A.vs[b.n][e]);const om=D&&D.vm&&S.map&&D.vm[S.map]&&D.vm[S.map][b.n]&&D.vm[S.map][b.n][e],oo=D&&D.vo&&D.vo[M().n]&&D.vo[M().n][b.n]&&D.vo[M().n][b.n][e];parts.push(['Против '+e+(om&&om[1]>=3?' ('+om[1]+' на карте)':oo&&oo[1]>=3?' ('+oo[1]+' в режиме)':o?' ('+o[1]+' игр, все карты)':''),d*.8])}else{const ec=cls(e);let t=0;if(BEATS[b.c].includes(ec))t+=CW;if(BEATS[ec].includes(b.c))t-=CW;if(t){c+=t;parts.push(['Против '+e+' (класс)',t])}}});
-S.ally.forEach(a=>{const d=dltM('w',b.n,a);if(d!==null){c+=d*.6;parts.push(['С '+a,d*.6])}else if(cls(a)==b.c){c-=1;parts.push(['Дубль класса: '+a,-1])}});
+S.enemy.forEach(e=>{const d=dltM('v',b.n,e);if(d!==null){c+=d*.8;const o=(V&&V[b.n]&&V[b.n][e])||(D&&D.A&&D.A.vs&&D.A.vs[b.n]&&D.A.vs[b.n][e]);const om=D&&D.vm&&S.map&&D.vm[S.map]&&D.vm[S.map][b.n]&&D.vm[S.map][b.n][e],oo=D&&D.vo&&D.vo[M().n]&&D.vo[M().n][b.n]&&D.vo[M().n][b.n][e];parts.push(['Против '+e+(om&&om[1]>=3?': '+(om[0]/om[1]*100).toFixed(1)+'% ('+om[1]+' на карте)':''),d*.8])}else{const ec=cls(e);let t=0;if(BEATS[b.c].includes(ec))t+=CW;if(BEATS[ec].includes(b.c))t-=CW;if(t){c+=t;parts.push(['Против '+e+' (класс)',t])}}});
+S.ally.forEach(a=>{const d=dltM('w',b.n,a);if(d!==null){c+=d*.6;const tm=D&&D.tm&&S.map&&D.tm[S.map]&&D.tm[S.map][b.n]&&D.tm[S.map][b.n][a];parts.push(['С '+a+(tm&&tm[1]>=3?': '+(tm[0]/tm[1]*100).toFixed(1)+'% ('+tm[1]+' на карте)':''),d*.6])}else if(cls(a)==b.c){c-=1;parts.push(['Дубль класса: '+a,-1])}});
 let risk=0;const rem=3-S.enemy.length;
 if(rem>0&&V){const cs=[];BR.forEach(e=>{if(e.n==b.n||used.includes(e.n))return;const d=dltM('v',e.n,b.n);if(d!==null&&d>0)cs.push([e.n,d])});cs.sort((x,y)=>y[1]-x[1]);const top=cs.slice(0,2);
 if(top.length){risk=Math.min(3,top.reduce((q,t)=>q+Math.min(t[1],6),0)/2*.4*rem/3);c-=risk;parts.push(['Могут законтрить: '+top.map(t=>t[0]).join(', '),-risk])}}
