@@ -1,27 +1,27 @@
 {
- "profiles": 2339,
+ "profiles": 2570,
  "reads": {
   "legendary": 1000,
   "mythic": 400,
   "masters": 600
  },
  "new_battles": {
-  "mythic": 6472,
-  "legendary": 16101,
-  "masters": 6730
+  "mythic": 6380,
+  "masters": 7087,
+  "legendary": 15879
  },
  "window_battles": {
-  "all": 474273,
-  "mythic": 103626,
-  "legendary": 267371,
-  "masters": 103276
+  "all": 431589,
+  "mythic": 92328,
+  "legendary": 240818,
+  "masters": 98443
  },
  "known_players": 29896,
- "pair_battles_this_run": 16101,
+ "pair_battles_this_run": 15879,
  "pair_entries": {
   "legendary": {
-   "vm": 163263,
-   "vo": 59202
+   "vm": 152744,
+   "vo": 58419
   }
  }
 }
